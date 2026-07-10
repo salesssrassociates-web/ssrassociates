@@ -67,9 +67,11 @@ export const Route = createFileRoute("/products/$slug")({
 });
 
 function ProductDetail() {
-  const { product } = Route.useLoaderData();
+  const loaderData = Route.useLoaderData() as ReturnType<typeof getProduct> extends undefined ? never : { product: NonNullable<ReturnType<typeof getProduct>> };
+  const product = loaderData.product;
   const related = getRelated(product);
   const productReviews = reviews.slice(0, 3);
+
 
   return (
     <SiteLayout>
