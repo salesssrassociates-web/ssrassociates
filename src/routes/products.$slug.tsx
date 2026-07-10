@@ -4,7 +4,7 @@ import { SiteLayout } from "@/components/layout/SiteLayout";
 import { ProductCard } from "@/components/ProductCard";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { Button } from "@/components/ui/button";
-import { getProduct, getRelated } from "@/data/products";
+import { getProduct, getRelated, type Product } from "@/data/products";
 import { reviews } from "@/data/reviews";
 import { whatsappLink } from "@/data/site";
 
@@ -67,10 +67,10 @@ export const Route = createFileRoute("/products/$slug")({
 });
 
 function ProductDetail() {
-  const loaderData = Route.useLoaderData() as ReturnType<typeof getProduct> extends undefined ? never : { product: NonNullable<ReturnType<typeof getProduct>> };
-  const product = loaderData.product;
+  const { product } = Route.useLoaderData() as { product: Product };
   const related = getRelated(product);
   const productReviews = reviews.slice(0, 3);
+
 
 
   return (
