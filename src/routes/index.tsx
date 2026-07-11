@@ -14,7 +14,7 @@ import { SiteLayout } from "@/components/layout/SiteLayout";
 import { SectionHeading } from "@/components/SectionHeading";
 import { ProductCard } from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
-import { categories, products } from "@/data/products";
+import { categories, categoryImage, products } from "@/data/products";
 import { reviews, averageRating } from "@/data/reviews";
 import { projects } from "@/data/projects";
 import { site } from "@/data/site";
