@@ -134,7 +134,7 @@ function Home() {
                 className="group relative aspect-[4/5] overflow-hidden rounded-2xl bg-primary"
               >
                 <img
-                  src={c.image}
+                  src={categoryImage(c.key)}
                   alt={c.name}
                   loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-110 group-hover:opacity-90"
