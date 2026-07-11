@@ -1,3 +1,4 @@
+// routes/products.tsx
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { useMemo, useState } from "react";
@@ -42,7 +43,8 @@ function ProductsPage() {
       return (
         p.name.toLowerCase().includes(query) ||
         p.category.toLowerCase().includes(query) ||
-        (p.material ?? "").toLowerCase().includes(query)
+        (p.material ?? "").toLowerCase().includes(query) ||
+        p.unit.toLowerCase().includes(query)
       );
     });
   }, [category, q, maxPrice]);
@@ -125,12 +127,12 @@ function ProductsPage() {
         </div>
 
         <div className="mt-10">
-          {category ? (
+          {category && (
             <SectionHeading
               title={categories.find((c) => c.key === category)?.name ?? "Products"}
               subtitle={categories.find((c) => c.key === category)?.blurb}
             />
-          ) : null}
+          )}
           {filtered.length === 0 ? (
             <div className="mt-12 rounded-2xl border border-dashed border-border p-12 text-center">
               <p className="text-muted-foreground">No products match your search.</p>

@@ -173,11 +173,18 @@ function Home() {
       {/* WHY US */}
       <section className="gradient-primary py-20 text-primary-foreground">
         <div className="container-page">
-          <SectionHeading
-            eyebrow="Why choose us"
-            title="Six reasons Chennai's contractors keep coming back."
-            center
-          />
+         <section className="gradient-primary py-20">
+  <div className="container-page">
+    <div className="text-center">
+      <p className="text-sm uppercase tracking-wider text-muted-foreground">
+        Why choose us
+      </p>
+      <h2 className="text-3xl md:text-4xl font-bold mt-2 text-white">
+        Six reasons Chennai's contractors keep coming back.
+      </h2>
+    </div>
+  </div>
+</section>
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[
               { icon: ShieldCheck, t: "Quality Assured", d: "Every truckload passes silt, grain-size and moisture checks before dispatch." },

@@ -1,3 +1,4 @@
+// routes/products.$slug.tsx
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Check, ChevronRight, Package, Phone, ShieldCheck, Star, Truck, Mail } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";

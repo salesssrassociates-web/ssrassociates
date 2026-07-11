@@ -6,7 +6,7 @@ export const site = {
   address: "No.9 Railway Colony 3rd Street, Aminjikarai, Chennai",
   phones: ["9040870732", "9884224762", "70321243"],
   email: "sales.ssrassociates@gmail.com",
-  whatsapp: "919040870732",
+  whatsapp: "917358249655",
 } as const;
 
 export const whatsappLink = (message = "Hello, I would like to enquire about your products.") =>
