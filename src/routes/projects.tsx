@@ -8,7 +8,7 @@ export const Route = createFileRoute("/projects")({
   head: () => ({
     meta: [
       { title: "Projects — SSR Associates | Chennai Construction Material Supply" },
-      { name: "description", content: "Recent projects supplied by SSR Associates — residential towers, highways, apartments, IT parks and landscape projects across Tamil Nadu." },
+      { description: "Recent projects supplied by SSR Associates — residential towers, highways, apartments, IT parks and landscape projects across Tamil Nadu." },
       { property: "og:title", content: "Projects — SSR Associates" },
       { property: "og:url", content: "/projects" },
     ],
@@ -39,9 +39,26 @@ function ProjectsPage() {
             key={p.title}
             className={`grid gap-8 md:grid-cols-2 md:items-center ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}
           >
-            <div className="overflow-hidden rounded-3xl shadow-[var(--shadow-elegant)]">
-              <img src={p.image} alt={p.title} loading="lazy" width={1200} height={800} className="h-full w-full object-cover" />
+            {/* Image Container with fixed aspect ratio */}
+            <div className="overflow-hidden rounded-3xl shadow-[var(--shadow-elegant)] bg-muted/10">
+              <div className="relative w-full aspect-[4/3]">
+                <img 
+                  src={p.image} 
+                  alt={p.title} 
+                  loading="lazy" 
+                  width={1200} 
+                  height={800}
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                  onError={(e) => {
+                    // Fallback if image fails to load
+                    const target = e.target as HTMLImageElement;
+                    target.src = '/placeholder-project.jpg';
+                    target.className = 'absolute inset-0 w-full h-full object-cover';
+                  }}
+                />
+              </div>
             </div>
+            
             <div>
               <div className="flex flex-wrap gap-4 text-xs font-semibold uppercase tracking-widest text-accent">
                 <span className="flex items-center gap-1"><MapPin className="h-3 w-3" /> {p.location}</span>

@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/layout/SiteLayout";
-import hero from "@/assets/hero.jpg";
+import hero from "@/assets/blue-metal.jpg";
 import sandImg from "@/assets/cat-sand.jpg";
 import aggregateImg from "@/assets/cat-aggregate.jpg";
 import riverImg from "@/assets/cat-river.jpg";
 import redsoilImg from "@/assets/cat-redsoil.jpg";
-import excavationImg from "@/assets/cat-excavation.jpg";
+import excavationImg from "@/assets/m-sand-in-thiruvallur.jpg";
 import dustImg from "@/assets/cat-dust.jpg";
-import p1 from "@/assets/project1.jpg";
-import p2 from "@/assets/project2.jpg";
-import p3 from "@/assets/project3.jpg";
+import p1 from "@/assets/construction-gravel-stone.jpg";
+import p2 from "@/assets/crushed-stone-in-thiruvallur.jpg";
+import p3 from "@/assets/river-sand.jpg";
 
 const shots: { src: string; alt: string; span?: string }[] = [
   { src: hero, alt: "SSR Associates quarry yard", span: "md:col-span-2 md:row-span-2" },

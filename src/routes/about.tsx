@@ -3,7 +3,7 @@ import { Award, HeartHandshake, Target, Users } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { SectionHeading } from "@/components/SectionHeading";
 import { site } from "@/data/site";
-import hero from "@/assets/hero.jpg";
+import hero from "@/assets/about.jpg";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
