@@ -1,10 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { Star } from "lucide-react";
+import { Star, GitCompareArrows } from "lucide-react";
 import type { Product } from "@/data/products";
 import { Button } from "@/components/ui/button";
 import { whatsappLink } from "@/data/site";
+import { useCompare } from "@/context/CompareContext";
+import { cn } from "@/lib/utils";
 
 export function ProductCard({ product }: { product: Product }) {
+  const { has, toggle, isFull } = useCompare();
+  const active = has(product.slug);
+
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-[var(--shadow-elegant)]">
       <Link
@@ -16,11 +21,31 @@ export function ProductCard({ product }: { product: Product }) {
           src={product.image}
           alt={product.name}
           loading="lazy"
+          onError={(e) => (e.currentTarget.src = "/placeholder.svg")}
           className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
         />
         <div className="absolute top-3 left-3 rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground shadow">
           ₹{product.price.toLocaleString("en-IN")}/{product.unit}
         </div>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            if (!active && isFull) return;
+            toggle(product.slug);
+          }}
+          aria-label={active ? "Remove from compare" : "Add to compare"}
+          className={cn(
+            "absolute top-3 right-3 grid h-8 w-8 place-items-center rounded-full border shadow-sm transition",
+            active
+              ? "border-accent bg-accent text-accent-foreground"
+              : "border-border bg-white/90 text-primary hover:bg-white",
+            !active && isFull && "opacity-50 cursor-not-allowed",
+          )}
+          title={active ? "Remove from compare" : isFull ? "Compare list is full" : "Add to compare"}
+        >
+          <GitCompareArrows className="h-4 w-4" />
+        </button>
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex items-center gap-1 text-xs">
@@ -39,7 +64,9 @@ export function ProductCard({ product }: { product: Product }) {
           </span>
         </div>
         <h3 className="font-display text-lg font-bold text-primary leading-tight">
-          {product.name}
+          <Link to="/products/$slug" params={{ slug: product.slug }} className="hover:text-accent">
+            {product.name}
+          </Link>
         </h3>
         <p className="line-clamp-2 text-sm text-muted-foreground">{product.description}</p>
         <div className="mt-auto flex flex-wrap gap-2 pt-2">

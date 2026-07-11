@@ -1,12 +1,15 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Check, ChevronRight, Star, Truck } from "lucide-react";
+import { Check, ChevronRight, Package, Phone, ShieldCheck, Star, Truck, Mail } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { ProductCard } from "@/components/ProductCard";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { Button } from "@/components/ui/button";
+import { ProductLightbox } from "@/components/ProductLightbox";
+import { ProductReviewForm, useLocalReviews } from "@/components/ProductReviewForm";
+import { ShareButtons } from "@/components/ShareButtons";
 import { getProduct, getRelated, type Product } from "@/data/products";
-import { reviews } from "@/data/reviews";
-import { whatsappLink } from "@/data/site";
+import { reviews as staticReviews } from "@/data/reviews";
+import { site, telLink, whatsappLink } from "@/data/site";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: ({ params }) => {
@@ -14,7 +17,7 @@ export const Route = createFileRoute("/products/$slug")({
     if (!product) throw notFound();
     return { product };
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
     if (!loaderData)
       return { meta: [{ title: "Product not found" }, { name: "robots", content: "noindex" }] };
     const p = loaderData.product;
@@ -27,9 +30,11 @@ export const Route = createFileRoute("/products/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
         { property: "og:type", content: "product" },
-        { property: "og:url", content: `/products/${p.slug}` },
+        { property: "og:url", content: `/products/${params.slug}` },
+        { property: "og:image", content: p.image },
+        { name: "twitter:image", content: p.image },
       ],
-      links: [{ rel: "canonical", href: `/products/${p.slug}` }],
+      links: [{ rel: "canonical", href: `/products/${params.slug}` }],
       scripts: [
         {
           type: "application/ld+json",
@@ -38,6 +43,9 @@ export const Route = createFileRoute("/products/$slug")({
             "@type": "Product",
             name: p.name,
             description: p.description,
+            image: [p.image],
+            sku: p.slug,
+            category: p.category,
             offers: {
               "@type": "Offer",
               priceCurrency: "INR",
@@ -69,14 +77,31 @@ export const Route = createFileRoute("/products/$slug")({
 function ProductDetail() {
   const { product } = Route.useLoaderData() as { product: Product };
   const related = getRelated(product);
-  const productReviews = reviews.slice(0, 3);
+  const { items: localReviews } = useLocalReviews(product.slug);
 
+  const shownReviews = [
+    ...localReviews.map((r) => ({
+      name: r.name,
+      rating: r.rating,
+      text: r.comment,
+      location: "",
+      date: r.date,
+    })),
+    ...staticReviews.slice(0, 3).map((r) => ({
+      name: r.name,
+      rating: r.rating,
+      text: r.text,
+      location: r.location,
+      date: r.date,
+    })),
+  ];
 
+  const waMsg = `Hi, I'm interested in ${product.name} (₹${product.price}/${product.unit}). Please share more details.`;
 
   return (
     <SiteLayout>
       <div className="container-page pt-8">
-        <nav className="flex items-center gap-1 text-xs text-muted-foreground">
+        <nav className="flex items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb">
           <Link to="/" className="hover:text-accent">Home</Link>
           <ChevronRight className="h-3 w-3" />
           <Link to="/products" className="hover:text-accent">Products</Link>
@@ -87,24 +112,7 @@ function ProductDetail() {
 
       <section className="container-page py-10">
         <div className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <div className="overflow-hidden rounded-3xl border border-border bg-secondary">
-              <img
-                src={product.image}
-                alt={product.name}
-                width={1024}
-                height={768}
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <div className="mt-4 grid grid-cols-4 gap-3">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="aspect-square overflow-hidden rounded-xl border border-border bg-secondary">
-                  <img src={product.image} alt="" loading="lazy" className="h-full w-full object-cover opacity-80 hover:opacity-100" />
-                </div>
-              ))}
-            </div>
-          </div>
+          <ProductLightbox images={product.gallery} alt={product.name} />
 
           <div>
             <div className="inline-block rounded-full bg-accent/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-accent">
@@ -127,7 +135,7 @@ function ProductDetail() {
                 ))}
               </div>
               <span className="text-muted-foreground">
-                {product.rating.toFixed(1)} · {product.reviews} reviews
+                {product.rating.toFixed(1)} · {product.reviews + localReviews.length} reviews
               </span>
             </div>
 
@@ -137,38 +145,56 @@ function ProductDetail() {
               </span>
               <span className="text-muted-foreground">/ {product.unit}</span>
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Minimum order: <span className="font-semibold text-primary">{product.moq}</span> ·
-              GST extra
-            </p>
 
-            <p className="mt-6 text-foreground/80 leading-relaxed">{product.description}</p>
-
-            <div className="mt-6 flex items-center gap-3 rounded-xl border border-border bg-secondary/40 p-4">
-              <Truck className="h-6 w-6 text-accent" />
-              <div className="text-sm">
-                <div className="font-semibold text-primary">Free site inspection</div>
-                <div className="text-muted-foreground">Same-day dispatch across Chennai</div>
+            <div className="mt-4 grid grid-cols-3 gap-3 text-xs">
+              <div className="rounded-xl border border-border bg-card p-3">
+                <Package className="h-4 w-4 text-accent" />
+                <div className="mt-1 text-muted-foreground">Min Order</div>
+                <div className="font-semibold text-primary">{product.moq}</div>
+              </div>
+              <div className="rounded-xl border border-border bg-card p-3">
+                <ShieldCheck className="h-4 w-4 text-accent" />
+                <div className="mt-1 text-muted-foreground">Availability</div>
+                <div className="font-semibold text-primary">{product.availability}</div>
+              </div>
+              <div className="rounded-xl border border-border bg-card p-3">
+                <Truck className="h-4 w-4 text-accent" />
+                <div className="mt-1 text-muted-foreground">Dispatch</div>
+                <div className="font-semibold text-primary">Same day</div>
               </div>
             </div>
 
+            <p className="mt-6 text-foreground/80 leading-relaxed">{product.description}</p>
+
             <div className="mt-6 flex flex-wrap gap-3">
-              <Button
-                asChild
-                size="lg"
-                className="bg-accent text-accent-foreground hover:bg-accent/90"
-              >
+              <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
                 <Link to="/quote" search={{ product: product.slug }}>Get Quote</Link>
               </Button>
               <a
-                href={whatsappLink(`Hi, I'm interested in ${product.name} (₹${product.price}/${product.unit}). Please share more details.`)}
+                href={whatsappLink(waMsg)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-11 items-center rounded-md px-6 text-sm font-semibold text-white shadow transition hover:opacity-90"
                 style={{ backgroundColor: "oklch(0.68 0.18 145)" }}
               >
-                WhatsApp Enquiry
+                WhatsApp
               </a>
+              <a
+                href={telLink(site.phones[0])}
+                className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-card px-5 text-sm font-semibold text-primary transition hover:bg-secondary"
+              >
+                <Phone className="h-4 w-4" /> Call
+              </a>
+              <a
+                href={`mailto:${site.email}?subject=${encodeURIComponent(`Enquiry: ${product.name}`)}&body=${encodeURIComponent(waMsg)}`}
+                className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-card px-5 text-sm font-semibold text-primary transition hover:bg-secondary"
+              >
+                <Mail className="h-4 w-4" /> Email
+              </a>
+            </div>
+
+            <div className="mt-6">
+              <ShareButtons title={product.name} path={`/products/${product.slug}`} />
             </div>
           </div>
         </div>
@@ -182,28 +208,20 @@ function ProductDetail() {
             <div className="mt-6 overflow-hidden rounded-2xl border border-border">
               <table className="w-full text-sm">
                 <tbody>
+                  <SpecRow k="Price" v={`₹${product.price.toLocaleString("en-IN")} / ${product.unit}`} i={0} />
+                  <SpecRow k="Minimum Order" v={product.moq} i={1} />
+                  {product.material && <SpecRow k="Material" v={product.material} i={2} />}
+                  {product.color && <SpecRow k="Color" v={product.color} i={3} />}
                   {Object.entries(product.specs).map(([k, v], i) => (
-                    <tr key={k} className={i % 2 ? "bg-secondary/40" : "bg-card"}>
-                      <td className="px-5 py-3 font-semibold text-primary">{k}</td>
-                      <td className="px-5 py-3 text-foreground/80">{v}</td>
-                    </tr>
+                    <SpecRow key={k} k={k} v={v} i={i + 4} />
                   ))}
-                  <tr className="bg-secondary/40">
-                    <td className="px-5 py-3 font-semibold text-primary">Price</td>
-                    <td className="px-5 py-3 text-foreground/80">
-                      ₹{product.price.toLocaleString("en-IN")} / {product.unit}
-                    </td>
-                  </tr>
-                  <tr className="bg-card">
-                    <td className="px-5 py-3 font-semibold text-primary">Minimum Order</td>
-                    <td className="px-5 py-3 text-foreground/80">{product.moq}</td>
-                  </tr>
+                  <SpecRow k="Country of Origin" v="India" i={99} />
                 </tbody>
               </table>
             </div>
           </div>
           <div>
-            <h2 className="font-display text-2xl font-bold text-primary">Applications</h2>
+            <h2 className="font-display text-2xl font-bold text-primary">Applications & Benefits</h2>
             <ul className="mt-6 space-y-3">
               {product.applications.map((a) => (
                 <li key={a} className="flex gap-3 rounded-xl border border-border bg-card p-4">
@@ -211,6 +229,14 @@ function ProductDetail() {
                   <span className="text-foreground/85">{a}</span>
                 </li>
               ))}
+              <li className="flex gap-3 rounded-xl border border-border bg-card p-4">
+                <Check className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
+                <span className="text-foreground/85">Quality-tested to IS standards with certified sourcing.</span>
+              </li>
+              <li className="flex gap-3 rounded-xl border border-border bg-card p-4">
+                <Check className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
+                <span className="text-foreground/85">Bulk delivery across Chennai & Thiruvallur with GST invoice.</span>
+              </li>
             </ul>
           </div>
         </div>
@@ -218,22 +244,38 @@ function ProductDetail() {
 
       {/* REVIEWS */}
       <section className="container-page py-10">
-        <h2 className="font-display text-2xl font-bold text-primary">Customer reviews</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {productReviews.map((r) => (
-            <div key={r.name} className="rounded-2xl border border-border bg-card p-6">
-              <div className="flex gap-1">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl font-bold text-primary">Customer reviews</h2>
+            <div className="mt-2 flex items-center gap-2 text-sm">
+              <div className="flex">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className={i < r.rating ? "h-4 w-4 fill-accent text-accent" : "h-4 w-4 text-muted-foreground/40"} />
+                  <Star key={i} className={i < Math.round(product.rating) ? "h-4 w-4 fill-accent text-accent" : "h-4 w-4 text-muted-foreground/40"} />
                 ))}
               </div>
-              <p className="mt-3 text-sm text-foreground/80">"{r.text}"</p>
-              <div className="mt-4 text-sm">
-                <div className="font-semibold text-primary">{r.name}</div>
-                <div className="text-xs text-muted-foreground">{r.location} · {r.date}</div>
-              </div>
+              <span className="font-semibold text-primary">{product.rating.toFixed(1)}</span>
+              <span className="text-muted-foreground">based on {product.reviews + localReviews.length} reviews</span>
             </div>
-          ))}
+          </div>
+        </div>
+        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-4 lg:col-span-2 md:grid-cols-2">
+            {shownReviews.map((r, i) => (
+              <div key={i} className="rounded-2xl border border-border bg-card p-6">
+                <div className="flex gap-1">
+                  {Array.from({ length: 5 }).map((_, j) => (
+                    <Star key={j} className={j < r.rating ? "h-4 w-4 fill-accent text-accent" : "h-4 w-4 text-muted-foreground/40"} />
+                  ))}
+                </div>
+                <p className="mt-3 text-sm text-foreground/80">"{r.text}"</p>
+                <div className="mt-4 text-sm">
+                  <div className="font-semibold text-primary">{r.name}</div>
+                  <div className="text-xs text-muted-foreground">{[r.location, r.date].filter(Boolean).join(" · ")}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <ProductReviewForm slug={product.slug} />
         </div>
       </section>
 
@@ -262,5 +304,14 @@ function ProductDetail() {
         </section>
       )}
     </SiteLayout>
+  );
+}
+
+function SpecRow({ k, v, i }: { k: string; v: string; i: number }) {
+  return (
+    <tr className={i % 2 ? "bg-secondary/40" : "bg-card"}>
+      <td className="px-5 py-3 font-semibold text-primary">{k}</td>
+      <td className="px-5 py-3 text-foreground/80">{v}</td>
+    </tr>
   );
 }

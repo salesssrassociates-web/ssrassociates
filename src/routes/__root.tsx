@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { site } from "@/data/site";
+import { CompareProvider } from "@/context/CompareContext";
 
 function NotFoundComponent() {
   return (
@@ -150,7 +151,9 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      <CompareProvider>
+        <Outlet />
+      </CompareProvider>
     </QueryClientProvider>
   );
 }
