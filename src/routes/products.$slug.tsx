@@ -1,11 +1,10 @@
-// routes/products.$slug.tsx
+// routes/products/$slug.tsx
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Check, ChevronRight, Package, Phone, ShieldCheck, Star, Truck, Mail } from "lucide-react";
-import { SiteLayout } from "@/components/layout/SiteLayout";
+import { Check, ChevronRight, Package, Phone, ShieldCheck, Star, Truck, Mail, X, ChevronLeft, ChevronRight as ChevronRightIcon } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { Button } from "@/components/ui/button";
-import { ProductLightbox } from "@/components/ProductLightbox";
 import { ProductReviewForm, useLocalReviews } from "@/components/ProductReviewForm";
 import { ShareButtons } from "@/components/ShareButtons";
 import { getProduct, getRelated, type Product } from "@/data/products";
@@ -64,21 +63,32 @@ export const Route = createFileRoute("/products/$slug")({
     };
   },
   notFoundComponent: () => (
-    <SiteLayout>
-      <div className="container-page py-24 text-center">
-        <h1 className="font-display text-3xl font-bold text-primary">Product not found</h1>
-        <p className="mt-3 text-muted-foreground">The product you're looking for may have been renamed or removed.</p>
-        <Button asChild className="mt-6"><Link to="/products">Browse all products</Link></Button>
-      </div>
-    </SiteLayout>
+    <div className="container-page py-24 text-center">
+      <h1 className="font-display text-3xl font-bold text-primary">Product not found</h1>
+      <p className="mt-3 text-muted-foreground">The product you're looking for may have been renamed or removed.</p>
+      <Button asChild className="mt-6"><Link to="/products">Browse all products</Link></Button>
+    </div>
   ),
   component: ProductDetail,
 });
 
 function ProductDetail() {
   const { product } = Route.useLoaderData() as { product: Product };
+  const [selectedImage, setSelectedImage] = useState(0);
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "auto",
+    });
+  }, []);
+
   const related = getRelated(product);
   const { items: localReviews } = useLocalReviews(product.slug);
+
+  // Get the first image only
+  const mainImage = product.gallery?.[0] || product.image;
 
   const shownReviews = [
     ...localReviews.map((r) => ({
@@ -100,7 +110,7 @@ function ProductDetail() {
   const waMsg = `Hi, I'm interested in ${product.name} (₹${product.price}/${product.unit}). Please share more details.`;
 
   return (
-    <SiteLayout>
+    <>
       <div className="container-page pt-8">
         <nav className="flex items-center gap-1 text-xs text-muted-foreground" aria-label="Breadcrumb">
           <Link to="/" className="hover:text-accent">Home</Link>
@@ -113,7 +123,14 @@ function ProductDetail() {
 
       <section className="container-page py-10">
         <div className="grid gap-10 lg:grid-cols-2">
-          <ProductLightbox images={product.gallery} alt={product.name} />
+          {/* Single Image Display - No Lightbox */}
+          <div className="relative aspect-square overflow-hidden rounded-2xl border border-border bg-white">
+            <img
+              src={mainImage}
+              alt={product.name}
+              className="h-full w-full object-contain"
+            />
+          </div>
 
           <div>
             <div className="inline-block rounded-full bg-accent/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-accent">
@@ -201,7 +218,6 @@ function ProductDetail() {
         </div>
       </section>
 
-      {/* SPECIFICATIONS */}
       <section className="container-page py-10">
         <div className="grid gap-8 lg:grid-cols-2">
           <div>
@@ -243,7 +259,6 @@ function ProductDetail() {
         </div>
       </section>
 
-      {/* REVIEWS */}
       <section className="container-page py-10">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -280,7 +295,6 @@ function ProductDetail() {
         </div>
       </section>
 
-      {/* ENQUIRY */}
       <section className="container-page py-10">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
           <div>
@@ -293,7 +307,6 @@ function ProductDetail() {
         </div>
       </section>
 
-      {/* RELATED */}
       {related.length > 0 && (
         <section className="container-page py-10">
           <h2 className="font-display text-2xl font-bold text-primary">Related products</h2>
@@ -304,7 +317,7 @@ function ProductDetail() {
           </div>
         </section>
       )}
-    </SiteLayout>
+    </>
   );
 }
 

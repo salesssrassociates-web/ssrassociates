@@ -1,5 +1,5 @@
 // routes/products.tsx
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Outlet } from "@tanstack/react-router";
 import { z } from "zod";
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
@@ -53,6 +53,10 @@ function ProductsPage() {
 
   return (
     <SiteLayout>
+      {/* The Outlet renders the child route (product detail) */}
+      <Outlet />
+      
+      {/* Product list content - only visible when not on a detail page */}
       <section className="gradient-primary py-16 text-primary-foreground">
         <div className="container-page">
           <div className="text-xs font-semibold uppercase tracking-widest text-accent">Our Products</div>
