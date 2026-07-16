@@ -30,9 +30,7 @@ export function Footer() {
               ["/about", "About Us"],
               ["/products", "Products"],
               ["/projects", "Projects"],
-              ["/gallery", "Gallery"],
               ["/reviews", "Reviews"],
-              ["/faqs", "FAQs"],
               ["/contact", "Contact"],
               ["/quote", "Get a Quote"],
             ].map(([to, label]) => (

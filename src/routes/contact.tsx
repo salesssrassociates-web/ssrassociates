@@ -56,7 +56,7 @@ function ContactPage() {
               {
                 icon: Clock,
                 title: "Business hours",
-                lines: ["Monday – Saturday", "8:00 AM – 8:00 PM"],
+                lines: ["Monday – Sunday", "8:00 AM – 8:00 PM"],
               },
             ].map((c) => (
               <div key={c.title} className="glass-card flex gap-4 rounded-2xl p-5">
@@ -93,9 +93,12 @@ function ContactPage() {
         <div className="mt-12 overflow-hidden rounded-3xl border border-border">
           <iframe
             title="SSR Associates location"
-            src="https://www.google.com/maps?q=Aminjikarai,+Chennai&output=embed"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1015.8978719753004!2d80.22338802847244!3d13.069146605567708!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a52668e20863491%3A0xc3396a6174af0c84!2sSSR%20ASSOCIATES!5e1!3m2!1sen!2sin!4v1783954530762!5m2!1sen!2sin"
             className="h-[380px] w-full"
+            style={{ border: 0 }}
+            allowFullScreen
             loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
           />
         </div>
       </section>
