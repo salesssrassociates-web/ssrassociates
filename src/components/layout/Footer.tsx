@@ -29,7 +29,6 @@ export function Footer() {
             {[
               ["/about", "About Us"],
               ["/products", "Products"],
-              ["/projects", "Projects"],
               ["/reviews", "Reviews"],
               ["/contact", "Contact"],
               ["/quote", "Get a Quote"],

@@ -58,7 +58,7 @@ function QuotePage() {
                 </div>
               </div>
             )}
-            <EnquiryForm defaultProduct={product?.name} />
+            <EnquiryForm defaultProduct={product?.name} successRedirect="/thank-you" />
           </div>
 
           <aside className="space-y-4">

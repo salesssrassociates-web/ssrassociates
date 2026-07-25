@@ -3,12 +3,13 @@ import { Menu, X, Phone } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { site, telLink } from "@/data/site";
+// Import your logo image
+import logo from "@/assets/ssr-brand.jpg"; // or whatever you name the file
 
 const nav = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About" },
   { to: "/products", label: "Products" },
-  { to: "/projects", label: "Projects" },
   { to: "/reviews", label: "Reviews" },
   { to: "/contact", label: "Contact" },
 ] as const;
@@ -19,8 +20,13 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-2 min-w-0">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg gradient-primary text-primary-foreground font-display font-bold">
-            S
+          {/* Replace the "S" div with an image */}
+          <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg">
+            <img 
+              src={logo} 
+              alt="SSR Associates" 
+              className="h-full w-full object-cover"
+            />
           </div>
           <div className="min-w-0 leading-tight">
             <div className="truncate font-display text-base font-bold text-primary">

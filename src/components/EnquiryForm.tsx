@@ -3,53 +3,97 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { whatsappLink } from "@/data/site";
-import { CheckCircle2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
-interface Props {
+import { site } from "@/data/site";
+import emailjs from "@emailjs/browser";
+
+interface Props {  
   defaultProduct?: string;
   compact?: boolean;
+  successRedirect?: string;
+  onSuccess?: () => void; // Add this prop
 }
 
-export function EnquiryForm({ defaultProduct, compact }: Props) {
-  const [sent, setSent] = useState(false);
+export function EnquiryForm({ defaultProduct, compact, successRedirect, onSuccess }: Props) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     name: "",
     phone: "",
     email: "",
     product: defaultProduct ?? "",
     qty: "",
+    location: "",
+    timeline: "",
     message: "",
   });
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const msg = `New Enquiry%0A---%0AName: ${form.name}%0APhone: ${form.phone}%0AEmail: ${form.email}%0AProduct: ${form.product}%0AQuantity: ${form.qty}%0AMessage: ${form.message}`;
-    window.open(whatsappLink(decodeURIComponent(msg)), "_blank");
-    setSent(true);
+    setIsSubmitting(true);
+    setError(null);
+
+    try {
+      const templateParams = {
+        to_email: "sales.ssrassociates@gmail.com",
+        from_name: form.name,
+        from_email: form.email || "No email provided",
+        phone: form.phone,
+        product: form.product || "Not specified",
+        quantity: form.qty || "Not specified",
+        location: form.location || "Not specified",
+        timeline: form.timeline || "Not specified",
+        message: form.message || "No message provided",
+        time: new Date().toLocaleString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        }),
+      };
+
+      const response = await emailjs.send(
+        site.emailjs.serviceId,
+        site.emailjs.templateId,
+        templateParams,
+        site.emailjs.publicKey
+      );
+
+      if (response.status === 200) {
+        setIsSubmitting(false);
+        // Call onSuccess callback if provided
+        if (onSuccess) {
+          onSuccess();
+        } else if (successRedirect) {
+          window.location.href = successRedirect;
+        }
+      } else {
+        throw new Error("Failed to send email");
+      }
+    } catch (error) {
+      console.error("Email sending failed:", error);
+      setError("Failed to send enquiry. Please try again or contact us directly.");
+      setIsSubmitting(false);
+    }
   };
 
-  if (sent) {
-    return (
-      <div className="rounded-2xl border border-border bg-card p-8 text-center">
-        <CheckCircle2 className="mx-auto h-12 w-12 text-accent" />
-        <h3 className="mt-4 font-display text-2xl font-bold text-primary">Enquiry sent!</h3>
-        <p className="mt-2 text-muted-foreground">
-          We've opened WhatsApp with your details. Our team will get back to you shortly.
-        </p>
-        <Button
-          variant="outline"
-          className="mt-6"
-          onClick={() => {
-            setSent(false);
-            setForm({ name: "", phone: "", email: "", product: "", qty: "", message: "" });
-          }}
-        >
-          Send another enquiry
-        </Button>
-      </div>
-    );
-  }
+  const fallbackToWhatsApp = (message: string) => {
+    const encodedMessage = encodeURIComponent(message);
+    const whatsappUrl = `https://wa.me/${site.whatsapp}?text=${encodedMessage}`;
+    window.open(whatsappUrl, "_blank");
+    
+    setTimeout(() => {
+      setIsSubmitting(false);
+      if (onSuccess) {
+        onSuccess();
+      } else if (successRedirect) {
+        window.location.href = successRedirect;
+      }
+    }, 500);
+  };
 
   return (
     <form
@@ -60,6 +104,31 @@ export function EnquiryForm({ defaultProduct, compact }: Props) {
           : "rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4 sm:p-8"
       }
     >
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm">
+          <p className="font-medium">❌ {error}</p>
+          <button
+            type="button"
+            className="mt-1 text-sm underline hover:no-underline"
+            onClick={() => {
+              const message = `New Enquiry - SSR ASSOCIATES
+---
+Name: ${form.name}
+Phone: ${form.phone}
+Email: ${form.email || "Not provided"}
+Product: ${form.product || "Not specified"}
+Quantity: ${form.qty || "Not specified"}
+Location: ${form.location || "Not specified"}
+Timeline: ${form.timeline || "Not specified"}
+Message: ${form.message || "No message"}`;
+              fallbackToWhatsApp(message);
+            }}
+          >
+            📱 Try WhatsApp instead
+          </button>
+        </div>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="name">Full Name *</Label>
@@ -68,24 +137,25 @@ export function EnquiryForm({ defaultProduct, compact }: Props) {
             required
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            placeholder="Your name"
+            placeholder="Your full name"
           />
         </div>
         <div>
-          <Label htmlFor="phone">Phone *</Label>
+          <Label htmlFor="phone">Phone Number *</Label>
           <Input
             id="phone"
             required
             type="tel"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            placeholder="10-digit mobile"
+            placeholder="10-digit mobile number"
           />
         </div>
       </div>
+      
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">Email Address</Label>
           <Input
             id="email"
             type="email"
@@ -100,38 +170,71 @@ export function EnquiryForm({ defaultProduct, compact }: Props) {
             id="qty"
             value={form.qty}
             onChange={(e) => setForm({ ...form, qty: e.target.value })}
-            placeholder="e.g. 20 tons"
+            placeholder="e.g. 20 tons, 100 bags"
           />
         </div>
       </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <Label htmlFor="product">Product / Service</Label>
+          <Input
+            id="product"
+            value={form.product}
+            onChange={(e) => setForm({ ...form, product: e.target.value })}
+            placeholder="e.g. Gray M Sand, Blue Metal"
+          />
+        </div>
+        <div>
+          <Label htmlFor="location">Delivery Location</Label>
+          <Input
+            id="location"
+            value={form.location}
+            onChange={(e) => setForm({ ...form, location: e.target.value })}
+            placeholder="e.g. Chennai, Tambaram"
+          />
+        </div>
+      </div>
+      
       <div>
-        <Label htmlFor="product">Product / Service</Label>
+        <Label htmlFor="timeline">Preferred Timeline</Label>
         <Input
-          id="product"
-          value={form.product}
-          onChange={(e) => setForm({ ...form, product: e.target.value })}
-          placeholder="e.g. Gray M Sand"
+          id="timeline"
+          value={form.timeline}
+          onChange={(e) => setForm({ ...form, timeline: e.target.value })}
+          placeholder="e.g. Immediate, Within 2 weeks"
         />
       </div>
+
       <div>
-        <Label htmlFor="message">Message</Label>
+        <Label htmlFor="message">Additional Requirements</Label>
         <Textarea
           id="message"
           rows={4}
           value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}
-          placeholder="Delivery location, timeline, additional requirements..."
+          placeholder="Specific requirements, delivery instructions, additional information..."
         />
       </div>
+      
       <Button
         type="submit"
         size="lg"
         className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
+        disabled={isSubmitting}
       >
-        Send Enquiry
+        {isSubmitting ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Sending Enquiry...
+          </>
+        ) : (
+          "Send Enquiry"
+        )}
       </Button>
+      
       <p className="text-center text-xs text-muted-foreground">
-        Your enquiry is delivered instantly via WhatsApp.
+        Your enquiry will be sent directly to SSR ASSOCIATES via email.
       </p>
     </form>
   );
