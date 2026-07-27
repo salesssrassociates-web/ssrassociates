@@ -1,7 +1,7 @@
 // components/chat/botResponses.ts
 
 // WhatsApp number (change this to your number)
-const WHATSAPP_NUMBER = "919040870732";
+const WHATSAPP_NUMBER = "919840870732";
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
 
 // Helper function to create WhatsApp link in Markdown format
@@ -10,7 +10,7 @@ function createWhatsAppLink(text: string = "Chat on WhatsApp"): string {
 }
 
 // Helper function to create phone link in Markdown format
-function createPhoneLink(text: string = "+91 9040870732"): string {
+function createPhoneLink(text: string = "+91 9840870732"): string {
   return `[${text}](tel:${WHATSAPP_NUMBER})`;
 }
 

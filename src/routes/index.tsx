@@ -18,7 +18,7 @@ import { categories, categoryImage, products } from "@/data/products";
 import { reviews, averageRating } from "@/data/reviews";
 import { site } from "@/data/site";
 import hero from "@/assets/hero.jpeg";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -67,10 +67,66 @@ function Home() {
     "Samraj Construction Private Limited"
   ];
 
+  // All partners with their specific logo URLs
+  const partners = [
+    // Client name partners with their specific logos
+    { name: "Chennai Radha Engineering Pvt Ltd", logo: "https://www.crewpl.com/images/CREW_logo.png", hasLogo: true },
+    { name: "Casa Grande Propcare Private Limited", logo: "https://casagrandepropcare.com/img/PropCareLogo-footer.png", hasLogo: true },
+    { name: "Chettinad Academy of Research and Education", logo: "https://care.edu.in/wp-content/uploads/2019/07/logo.png", hasLogo: true },
+    { name: "MTANDT Rentals Limited", logo: "https://www.mtandt.com/imageFile/1777963594.png", hasLogo: true },
+    { name: "Hare Krishna Movement Chennai", logo: "https://www.hkmchennai.org/assets/iskcon-logo-updated-transparent.png", hasLogo: true },
+    { name: "V U Associates", logo: "https://www.mastersindia.co/_next/image/?url=%2Fimages%2Flogo-mi.png&w=384&q=75", hasLogo: true },
+    { name: "Madras Race Club", logo: "https://madrasraceclub.com/images/MRCLOGO.png", hasLogo: true },
+    { name: "IIT Madras", logo: "https://www.iitm.ac.in/themes/custom/iitm/assets/images/iitm_logo.png", hasLogo: true },
+    { name: "Anna University", logo: "https://www.annauniv.edu/images/ANNAUNIVERSITYLOGO.png", hasLogo: true },
+    { name: "Irrigation Products", logo: "https://ksnmdrip.com/themes/bootstraptheme/assets/img/logo.svg", hasLogo: true },
+    { name: "PMR Engineering College", logo: "https://www.goccoedu.com/img/logo.png", hasLogo: true },
+    { name: "Don Bosco School of Excellence", logo: "https://dbschoolofexcellence.in/assets/uploads/logo.jpg", hasLogo: true },
+    { name: "MAR Gregorios Public School", logo: "https://mgps.edu.in/admin/about/headernew.jpg", hasLogo: true },
+    { name: "Our Lady School Of Excellence", logo: "https://ourladyschoolcbsetvt.com/assets/img/crest-badge.png", hasLogo: true },
+    { name: "Velankanni matric Hr Sec School", logo: "https://vmhss.org/assets/img/velankani-Home/VELANKANNI%20SCHOOL%20LOGO-19.png", hasLogo: true },
+    { name: "Sun and Black Flowers", logo: "https://www.sunandblack.com/img/logo.png", hasLogo: true },
+    { name: "Sangam Builders And Associates", logo: "https://sangamengineers.com/images/logo.png", hasLogo: true },
+    // { name: "Sangeetha Constructions", logo: "https://sangeethaconstructions.com/wp-content/uploads/2023/05/2a4a573d-476f-8504-597555d15713-removebg-preview-1.png", hasLogo: true },
+    { name: "Delta Projects", logo: "https://www.deltaprojects.org/wp-content/uploads/2018/02/logo-1-290x160.png", hasLogo: true },
+    { name: "Samraj Construction Private Limited", logo: "https://samrajconstructions.com/images/logo-black.svg", hasLogo: true },
+    
+    // Partners with logos from doctorsand.com
+    { name: "ACC", logo: "https://doctorsand.com/images/clients/acc-logo.jpg", hasLogo: true },
+    { name: "Ashoka", logo: "https://doctorsand.com/images/clients/ashoka-logo.jpg", hasLogo: true },
+    { name: "CDS", logo: "https://doctorsand.com/images/clients/cds-logo.jpg", hasLogo: true },
+    { name: "Godrej", logo: "https://doctorsand.com/images/clients/godrej-logo.jpg", hasLogo: true },
+    { name: "GR Infra", logo: "https://doctorsand.com/images/clients/gr-infra-logo.jpg", hasLogo: true },
+    { name: "HGIEL", logo: "https://doctorsand.com/images/clients/hgiel-logo.jpg", hasLogo: true },
+    { name: "Infra", logo: "https://doctorsand.com/images/clients/infra-logo.jpg", hasLogo: true },
+    { name: "KEC", logo: "https://doctorsand.com/images/clients/kec-logo.jpg", hasLogo: true },
+    { name: "L&T Cement", logo: "https://doctorsand.com/images/clients/lt-cement-logo.jpg", hasLogo: true },
+    { name: "L&T Construction", logo: "https://doctorsand.com/images/clients/lt-construction-logo.jpg", hasLogo: true },
+    { name: "L&T Geo Structure", logo: "https://doctorsand.com/images/clients/lt-geo-structure.jpg", hasLogo: true },
+    { name: "L&T", logo: "https://doctorsand.com/images/clients/lt-logo.png", hasLogo: true },
+    { name: "M1 Exchange", logo: "https://doctorsand.com/images/clients/m1xchnage-logo.jpg", hasLogo: true },
+    { name: "Monte Carlo", logo: "https://doctorsand.com/images/clients/monte-carlo-logo.jpg", hasLogo: true },
+    { name: "Nuvoco", logo: "https://doctorsand.com/images/clients/nuvoco-logo.jpg", hasLogo: true },
+    { name: "Patel", logo: "https://doctorsand.com/images/clients/patel-logo.jpg", hasLogo: true },
+    { name: "Prism Johnson", logo: "https://doctorsand.com/images/clients/prism-johnson-logo.jpg", hasLogo: true },
+    { name: "Prism", logo: "https://doctorsand.com/images/clients/prism-logo.jpg", hasLogo: true },
+    { name: "Rubix", logo: "https://doctorsand.com/images/clients/rubix-logo.jpg", hasLogo: true },
+    { name: "RXIL", logo: "https://doctorsand.com/images/clients/rxil-logo.jpg", hasLogo: true },
+    { name: "Tata AIG", logo: "https://doctorsand.com/images/clients/tata-aig-logo.jpg", hasLogo: true },
+    { name: "Tata", logo: "https://doctorsand.com/images/clients/tata-logo.jpg", hasLogo: true },
+    { name: "UltraTech", logo: "https://doctorsand.com/images/clients/ultratech-logo.jpg", hasLogo: true },
+    { name: "L&T Construction Cement", logo: "https://doctorsand.com/images/clients/lt-construction-cement-logo.jpg", hasLogo: true },
+  ];
+
   const [currentProductIndex, setCurrentProductIndex] = useState(0);
   const [currentNameIndex, setCurrentNameIndex] = useState(0);
   const [isProductVisible, setIsProductVisible] = useState(true);
   const [isNameVisible, setIsNameVisible] = useState(true);
+  
+  // Partner carousel state
+  const [currentPartnerIndex, setCurrentPartnerIndex] = useState(0);
+  const [visiblePartnerCount, setVisiblePartnerCount] = useState(4);
+  const carouselRef = useRef<HTMLDivElement>(null);
 
   // Rotate products
   useEffect(() => {
@@ -97,6 +153,44 @@ function Home() {
 
     return () => clearInterval(interval);
   }, []);
+
+  // Auto-rotate partners carousel
+  useEffect(() => {
+    const interval = setInterval(() => {
+      nextPartnerSlide();
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [currentPartnerIndex, visiblePartnerCount]);
+
+  // Update visible count based on screen size
+  useEffect(() => {
+    const updateVisibleCount = () => {
+      const width = window.innerWidth;
+      if (width < 480) {
+        setVisiblePartnerCount(1);
+      } else if (width < 640) {
+        setVisiblePartnerCount(1);
+      } else if (width < 768) {
+        setVisiblePartnerCount(2);
+      } else if (width < 1024) {
+        setVisiblePartnerCount(3);
+      } else {
+        setVisiblePartnerCount(4);
+      }
+    };
+
+    updateVisibleCount();
+    window.addEventListener('resize', updateVisibleCount);
+    return () => window.removeEventListener('resize', updateVisibleCount);
+  }, []);
+
+  const nextPartnerSlide = () => {
+    const maxIndex = Math.max(0, partners.length - visiblePartnerCount);
+    setCurrentPartnerIndex((prevIndex) => 
+      prevIndex >= maxIndex ? 0 : prevIndex + 1
+    );
+  };
 
   return (
     <SiteLayout>
@@ -130,7 +224,6 @@ function Home() {
                 </span>
                 <span className="invisible">{rotatingProducts[0]}</span>
               </span>
-              {/* <span className="block">?</span> */}
             </h1>
             
             <p className="mt-4 md:mt-5 max-w-xl text-sm sm:text-base text-white/85">
@@ -138,7 +231,6 @@ function Home() {
               excavation services — delivered on time, priced honestly.
             </p>
             
-            {/* Rotating Client Names */}
             <div className="mt-4 md:mt-6 overflow-hidden">
               <div className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 md:px-4 md:py-2 backdrop-blur">
                 <span className="text-xs font-medium text-white/70 whitespace-nowrap">Trusted by:</span>
@@ -298,6 +390,70 @@ function Home() {
                 <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-primary-foreground/75">{f.d}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* PARTNERS & CUSTOMERS - One complete box on mobile */}
+      <section className="bg-secondary/30 py-12 sm:py-16 md:py-20">
+        <div className="container-page">
+          <SectionHeading
+            eyebrow="Our Partners"
+            title="Partners & Customers"
+            subtitle="Trusted by industry leaders and growing businesses alike."
+            center
+          />
+          
+          <div className="mt-6 sm:mt-8 md:mt-12 relative overflow-hidden">
+            <div className="overflow-hidden" ref={carouselRef}>
+              <motion.div
+                className="flex gap-2 sm:gap-3 md:gap-4 lg:gap-6"
+                animate={{
+                  x: `-${currentPartnerIndex * (100 / visiblePartnerCount)}%`,
+                }}
+                transition={{ duration: 0.6, ease: "easeInOut" }}
+              >
+                {partners.map((partner, index) => (
+                  <div
+                    key={`${partner.name}-${index}`}
+                    className="flex-shrink-0"
+                    style={{ width: `${100 / visiblePartnerCount}%` }}
+                  >
+                    <div className="group glass-card rounded-xl sm:rounded-2xl p-4 sm:p-5 md:p-6 text-center transition-all duration-300 hover:shadow-xl hover:scale-105 hover:bg-white/90 h-full flex flex-col items-center justify-center min-h-[120px] sm:min-h-[130px] md:min-h-[140px] lg:min-h-[150px] cursor-pointer border-2 border-transparent hover:border-accent/30">
+                      {partner.hasLogo ? (
+                        <>
+                          <img
+                            src={partner.logo}
+                            alt={partner.name}
+                            className="max-h-12 sm:max-h-14 md:max-h-16 w-auto object-contain transition-all duration-300 group-hover:scale-110"
+                            loading="lazy"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).style.display = 'none';
+                              const parent = (e.target as HTMLImageElement).parentElement;
+                              if (parent) {
+                                const fallback = document.createElement('div');
+                                fallback.className = 'text-xs sm:text-sm md:text-base font-bold text-primary group-hover:text-accent transition-colors duration-300';
+                                fallback.textContent = partner.name;
+                                parent.appendChild(fallback);
+                              }
+                            }}
+                          />
+                          <p className="mt-2 sm:mt-3 text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors duration-300 line-clamp-1 px-1">
+                            {partner.name}
+                          </p>
+                        </>
+                      ) : (
+                        <div className="flex items-center justify-center w-full h-full">
+                          <p className="text-xs sm:text-sm md:text-base lg:text-lg font-bold text-primary group-hover:text-accent transition-colors duration-300 px-2 line-clamp-2">
+                            {partner.name}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </motion.div>
+            </div>
           </div>
         </div>
       </section>
