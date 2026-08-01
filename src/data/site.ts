@@ -15,13 +15,15 @@ export const site = {
   whatsapp: "919840870732",
   email: "sales.ssrassociates@gmail.com",
   
-  // EmailJS Configuration
+  // EmailJS Configuration - Using Environment Variables
   emailjs: {
-    serviceId: "service_853cfmj",
-    templateId: "template_f0kz5ok",
-    publicKey: "pMv5sbOVGfZiZ8ga2",
+    serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID || "service_853cfmj",
+    templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "template_f0kz5ok",
+    publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "pMv5sbOVGfZiZ8ga2",
   }
 } as const;
+
+// ... rest of your code remains the same
 
 // Tel link formatter - removes spaces and special characters
 export const telLink = (phone: string) =>
