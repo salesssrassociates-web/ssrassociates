@@ -149,38 +149,43 @@ function Home() {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      nextPartnerSlide();
+      const maxIndex = Math.max(0, partners.length - visiblePartnerCount);
+      setCurrentPartnerIndex((prevIndex) => 
+        prevIndex >= maxIndex ? 0 : prevIndex + visiblePartnerCount
+      );
     }, 4000);
 
     return () => clearInterval(interval);
-  }, [currentPartnerIndex, visiblePartnerCount]);
+  }, [visiblePartnerCount]);
 
   useEffect(() => {
     const updateVisibleCount = () => {
       const width = window.innerWidth;
-      if (width < 480) {
-        setVisiblePartnerCount(1);
-      } else if (width < 640) {
-        setVisiblePartnerCount(2);
-      } else if (width < 768) {
+
+      if (width < 640) {
         setVisiblePartnerCount(2);
       } else if (width < 1024) {
         setVisiblePartnerCount(3);
       } else {
         setVisiblePartnerCount(4);
       }
+
+      setCurrentPartnerIndex(0);
     };
 
     updateVisibleCount();
-    window.addEventListener('resize', updateVisibleCount);
-    return () => window.removeEventListener('resize', updateVisibleCount);
+    window.addEventListener("resize", updateVisibleCount);
+
+    return () => {
+      window.removeEventListener("resize", updateVisibleCount);
+    };
   }, []);
 
-  const nextPartnerSlide = () => {
-    const maxIndex = Math.max(0, partners.length - visiblePartnerCount);
-    setCurrentPartnerIndex((prevIndex) => 
-      prevIndex >= maxIndex ? 0 : prevIndex + 1
-    );
+  // Get gap based on visible count
+  const getGapClass = () => {
+    if (visiblePartnerCount === 2) return "gap-2";
+    if (visiblePartnerCount === 3) return "gap-3";
+    return "gap-4";
   };
 
   return (
@@ -385,7 +390,7 @@ function Home() {
         </div>
       </section>
 
-      {/* PARTNERS & CUSTOMERS - FIXED RESPONSIVE */}
+      {/* PARTNERS & CUSTOMERS - EQUAL SIZED BOXES */}
       <section className="bg-secondary/30 py-12 sm:py-16 md:py-20">
         <div className="container-page">
           <SectionHeading
@@ -396,73 +401,145 @@ function Home() {
           />
           
           <div className="mt-6 sm:mt-8 md:mt-12 relative overflow-hidden">
-            <div className="overflow-hidden px-1" ref={carouselRef}>
+            <div className="overflow-hidden w-full" ref={carouselRef}>
               <motion.div
-                className="flex gap-2 sm:gap-3 md:gap-4 lg:gap-6"
+                className={`flex ${getGapClass()}`}
                 animate={{
                   x: `-${currentPartnerIndex * (100 / visiblePartnerCount)}%`,
                 }}
-                transition={{ duration: 0.6, ease: "easeInOut" }}
+                transition={{
+                  duration: 0.6,
+                  ease: "easeInOut",
+                }}
               >
                 {partners.map((partner, index) => (
                   <div
                     key={`${partner.name}-${index}`}
                     className="flex-shrink-0"
-                    style={{ width: `${100 / visiblePartnerCount}%` }}
+                    style={{
+                      width: `calc((100% - ${(visiblePartnerCount - 1) * (visiblePartnerCount === 2 ? 8 : visiblePartnerCount === 3 ? 12 : 16)}px) / ${visiblePartnerCount})`,
+                    }}
                   >
-                    <div className="group glass-card rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-6 text-center transition-all duration-300 hover:shadow-xl hover:scale-105 hover:bg-white/90 h-full flex flex-col items-center justify-center min-h-[100px] sm:min-h-[130px] md:min-h-[140px] lg:min-h-[150px] cursor-pointer border-2 border-transparent hover:border-accent/30">
+                    <div
+                      className="
+                        group glass-card
+                        rounded-xl sm:rounded-2xl
+                        p-3 sm:p-4 md:p-6
+                        text-center
+                        transition-all duration-300
+                        hover:shadow-xl
+                        hover:scale-105
+                        hover:bg-white/90
+                        h-full
+                        flex flex-col
+                        items-center
+                        justify-center
+                        min-h-[110px]
+                        sm:min-h-[130px]
+                        md:min-h-[140px]
+                        lg:min-h-[150px]
+                        border-2 border-transparent
+                        hover:border-accent/30
+                      "
+                    >
                       {partner.hasLogo ? (
                         <>
                           <img
                             src={partner.logo}
                             alt={partner.name}
-                            className="max-h-10 sm:max-h-12 md:max-h-16 w-auto object-contain transition-all duration-300 group-hover:scale-110"
+                            className="
+                              max-w-full
+                              max-h-10
+                              sm:max-h-12
+                              md:max-h-16
+                              w-auto
+                              object-contain
+                              transition-all
+                              duration-300
+                              group-hover:scale-110
+                            "
                             loading="lazy"
                             onError={(e) => {
-                              (e.target as HTMLImageElement).style.display = 'none';
-                              const parent = (e.target as HTMLImageElement).parentElement;
+                              e.currentTarget.style.display = "none";
+
+                              const parent = e.currentTarget.parentElement;
+
                               if (parent) {
-                                const fallback = document.createElement('div');
-                                fallback.className = 'text-[10px] sm:text-xs md:text-sm lg:text-base font-bold text-primary group-hover:text-accent transition-colors duration-300 text-center px-1';
+                                const fallback = document.createElement("div");
+
+                                fallback.className =
+                                  "text-[10px] sm:text-xs md:text-sm font-bold text-primary text-center px-1";
+
                                 fallback.textContent = partner.name;
+
                                 parent.appendChild(fallback);
                               }
                             }}
                           />
-                          <p className="mt-1 sm:mt-2 md:mt-3 text-[8px] sm:text-xs md:text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors duration-300 line-clamp-2 px-1 text-center">
+
+                          <p
+                            className="
+                              mt-1 sm:mt-2 md:mt-3
+                              text-[8px] sm:text-xs md:text-sm
+                              font-medium
+                              text-muted-foreground
+                              line-clamp-2
+                              px-1
+                              text-center
+                            "
+                          >
                             {partner.name}
                           </p>
                         </>
                       ) : (
-                        <div className="flex items-center justify-center w-full h-full">
-                          <p className="text-[10px] sm:text-xs md:text-sm lg:text-base font-bold text-primary group-hover:text-accent transition-colors duration-300 px-1 line-clamp-3 text-center">
-                            {partner.name}
-                          </p>
-                        </div>
+                        <p
+                          className="
+                            text-[10px] sm:text-xs md:text-sm
+                            font-bold
+                            text-primary
+                            px-1
+                            line-clamp-3
+                            text-center
+                          "
+                        >
+                          {partner.name}
+                        </p>
                       )}
                     </div>
                   </div>
                 ))}
               </motion.div>
             </div>
-            
-            {/* Navigation dots for mobile */}
-            <div className="flex justify-center gap-2 mt-4 sm:mt-6 md:hidden">
-              {Array.from({ length: Math.min(partners.length, 10) }).map((_, idx) => {
-                const dotIndex = idx;
-                const isActive = dotIndex === Math.floor(currentPartnerIndex / visiblePartnerCount);
+
+            {/* Navigation dots */}
+            <div className="flex justify-center gap-2 mt-4 sm:mt-6">
+              {Array.from({
+                length: Math.ceil(partners.length / visiblePartnerCount),
+              }).map((_, idx) => {
+                const slideIndex = idx * visiblePartnerCount;
+                const isActive =
+                  currentPartnerIndex === slideIndex;
+
                 return (
                   <button
                     key={idx}
+                    type="button"
                     onClick={() => {
-                      const newIndex = dotIndex * visiblePartnerCount;
-                      const maxIndex = Math.max(0, partners.length - visiblePartnerCount);
-                      setCurrentPartnerIndex(Math.min(newIndex, maxIndex));
+                      const maxIndex = Math.max(
+                        0,
+                        partners.length - visiblePartnerCount
+                      );
+
+                      setCurrentPartnerIndex(
+                        Math.min(slideIndex, maxIndex)
+                      );
                     }}
-                    className={`h-2 w-2 rounded-full transition-all duration-300 ${
-                      isActive ? 'bg-accent w-6' : 'bg-gray-300'
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      isActive
+                        ? "bg-accent w-6"
+                        : "bg-gray-300 w-2"
                     }`}
-                    aria-label={`Go to slide ${dotIndex + 1}`}
+                    aria-label={`Go to partner slide ${idx + 1}`}
                   />
                 );
               })}
