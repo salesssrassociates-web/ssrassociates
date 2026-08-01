@@ -69,7 +69,6 @@ function Home() {
 
   // All partners with their specific logo URLs
   const partners = [
-    // Client name partners with their specific logos
     { name: "Chennai Radha Engineering Pvt Ltd", logo: "https://www.crewpl.com/images/CREW_logo.png", hasLogo: true },
     { name: "Casa Grande Propcare Private Limited", logo: "https://casagrandepropcare.com/img/PropCareLogo-footer.png", hasLogo: true },
     { name: "Chettinad Academy of Research and Education", logo: "https://care.edu.in/wp-content/uploads/2019/07/logo.png", hasLogo: true },
@@ -87,11 +86,8 @@ function Home() {
     { name: "Velankanni matric Hr Sec School", logo: "https://vmhss.org/assets/img/velankani-Home/VELANKANNI%20SCHOOL%20LOGO-19.png", hasLogo: true },
     { name: "Sun and Black Flowers", logo: "https://www.sunandblack.com/img/logo.png", hasLogo: true },
     { name: "Sangam Builders And Associates", logo: "https://sangamengineers.com/images/logo.png", hasLogo: true },
-    // { name: "Sangeetha Constructions", logo: "https://sangeethaconstructions.com/wp-content/uploads/2023/05/2a4a573d-476f-8504-597555d15713-removebg-preview-1.png", hasLogo: true },
     { name: "Delta Projects", logo: "https://www.deltaprojects.org/wp-content/uploads/2018/02/logo-1-290x160.png", hasLogo: true },
     { name: "Samraj Construction Private Limited", logo: "https://samrajconstructions.com/images/logo-black.svg", hasLogo: true },
-    
-    // Partners with logos from doctorsand.com
     { name: "ACC", logo: "https://doctorsand.com/images/clients/acc-logo.jpg", hasLogo: true },
     { name: "Ashoka", logo: "https://doctorsand.com/images/clients/ashoka-logo.jpg", hasLogo: true },
     { name: "CDS", logo: "https://doctorsand.com/images/clients/cds-logo.jpg", hasLogo: true },
@@ -123,12 +119,10 @@ function Home() {
   const [isProductVisible, setIsProductVisible] = useState(true);
   const [isNameVisible, setIsNameVisible] = useState(true);
   
-  // Partner carousel state
   const [currentPartnerIndex, setCurrentPartnerIndex] = useState(0);
   const [visiblePartnerCount, setVisiblePartnerCount] = useState(4);
   const carouselRef = useRef<HTMLDivElement>(null);
 
-  // Rotate products
   useEffect(() => {
     const interval = setInterval(() => {
       setIsProductVisible(false);
@@ -141,7 +135,6 @@ function Home() {
     return () => clearInterval(interval);
   }, []);
 
-  // Rotate client names
   useEffect(() => {
     const interval = setInterval(() => {
       setIsNameVisible(false);
@@ -154,7 +147,6 @@ function Home() {
     return () => clearInterval(interval);
   }, []);
 
-  // Auto-rotate partners carousel
   useEffect(() => {
     const interval = setInterval(() => {
       nextPartnerSlide();
@@ -163,14 +155,13 @@ function Home() {
     return () => clearInterval(interval);
   }, [currentPartnerIndex, visiblePartnerCount]);
 
-  // Update visible count based on screen size
   useEffect(() => {
     const updateVisibleCount = () => {
       const width = window.innerWidth;
       if (width < 480) {
         setVisiblePartnerCount(1);
       } else if (width < 640) {
-        setVisiblePartnerCount(1);
+        setVisiblePartnerCount(2);
       } else if (width < 768) {
         setVisiblePartnerCount(2);
       } else if (width < 1024) {
@@ -200,7 +191,7 @@ function Home() {
           <img src={hero} alt="" width={1920} height={1080} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/30" />
         </div>
-        <div className="container-page relative py-16 md:py-24 lg:py-36">
+        <div className="container-page relative py-12 sm:py-16 md:py-24 lg:py-36">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -212,7 +203,7 @@ function Home() {
               Trusted since {site.established}
             </div>
             
-            <h1 className="mt-4 md:mt-5 font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.1] sm:leading-[1.05]">
+            <h1 className="mt-4 md:mt-5 font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-[1.1] sm:leading-[1.05]">
               <span className="block">Looking For</span>
               <span className="block relative h-[1.2em] sm:h-[1.1em] md:h-[1em]">
                 <span 
@@ -226,7 +217,7 @@ function Home() {
               </span>
             </h1>
             
-            <p className="mt-4 md:mt-5 max-w-xl text-sm sm:text-base text-white/85">
+            <p className="mt-3 md:mt-5 max-w-xl text-sm sm:text-base text-white/85">
               {site.name} supplies premium construction sand, aggregates, red soil and full
               excavation services — delivered on time, priced honestly.
             </p>
@@ -264,14 +255,14 @@ function Home() {
               </Button>
             </div>
             
-            <div className="mt-8 md:mt-10 grid max-w-lg grid-cols-3 gap-4 sm:gap-6 text-center">
+            <div className="mt-6 md:mt-10 grid max-w-lg grid-cols-3 gap-3 sm:gap-6 text-center">
               {[
                 { n: "500+", l: "Projects" },
                 { n: "40+", l: "Products" },
                 { n: "8 yrs", l: "Experience" },
               ].map((s) => (
                 <div key={s.l}>
-                  <div className="font-display text-xl sm:text-2xl md:text-3xl font-bold text-accent">
+                  <div className="font-display text-lg sm:text-2xl md:text-3xl font-bold text-accent">
                     {s.n}
                   </div>
                   <div className="text-[10px] sm:text-xs uppercase tracking-widest text-white/70">
@@ -285,14 +276,14 @@ function Home() {
       </section>
 
       {/* INTRO */}
-      <section className="container-page py-16 md:py-20">
+      <section className="container-page py-12 md:py-20">
         <div className="grid gap-8 md:gap-10 lg:grid-cols-2 lg:items-center">
           <SectionHeading
             eyebrow="Who we are"
             title="A materials partner Chennai's builders trust."
             subtitle={`Established in ${site.established}, SSR Associates has grown into one of the region's most dependable suppliers of construction materials — combining honest pricing, strict quality control and reliable logistics for projects of every scale.`}
           />
-          <div className="grid gap-3 sm:gap-4 sm:grid-cols-2">
+          <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2">
             {[
               { icon: ShieldCheck, t: "IS-Certified Quality", d: "Every load meets IS 383 & MoRTH standards." },
               { icon: Truck, t: "On-Time Delivery", d: "Same-day dispatch across 150 km radius." },
@@ -300,7 +291,7 @@ function Home() {
               { icon: Users, t: "Dedicated Team", d: "Personal account manager for every project." },
             ].map((f) => (
               <div key={f.t} className="glass-card rounded-2xl p-4 sm:p-5">
-                <f.icon className="h-7 w-7 sm:h-8 sm:w-8 text-accent" />
+                <f.icon className="h-6 w-6 sm:h-8 sm:w-8 text-accent" />
                 <h3 className="mt-2 sm:mt-3 font-display text-sm sm:text-base font-bold text-primary">
                   {f.t}
                 </h3>
@@ -312,14 +303,14 @@ function Home() {
       </section>
 
       {/* CATEGORIES */}
-      <section className="bg-secondary/50 py-16 md:py-20">
+      <section className="bg-secondary/50 py-12 md:py-20">
         <div className="container-page">
           <SectionHeading
             eyebrow="Product categories"
             title="Everything your site needs, from one supplier."
             center
           />
-          <div className="mt-8 md:mt-12 grid gap-4 sm:gap-5 grid-cols-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 md:mt-12 grid gap-3 sm:gap-5 grid-cols-2 sm:grid-cols-2 lg:grid-cols-4">
             {categories.map((c) => (
               <Link
                 key={c.key}
@@ -334,10 +325,10 @@ function Home() {
                   className="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-110 group-hover:opacity-90"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/60 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-white">
-                  <h3 className="font-display text-base sm:text-lg font-bold">{c.name}</h3>
+                <div className="absolute inset-x-0 bottom-0 p-3 sm:p-5 text-white">
+                  <h3 className="font-display text-sm sm:text-lg font-bold">{c.name}</h3>
                   <p className="mt-1 line-clamp-2 text-[10px] sm:text-xs text-white/75">{c.blurb}</p>
-                  <div className="mt-2 sm:mt-3 inline-flex items-center text-[10px] sm:text-xs font-semibold text-accent">
+                  <div className="mt-1 sm:mt-3 inline-flex items-center text-[10px] sm:text-xs font-semibold text-accent">
                     View products <ArrowRight className="ml-1 h-2 w-2 sm:h-3 sm:w-3" />
                   </div>
                 </div>
@@ -348,7 +339,7 @@ function Home() {
       </section>
 
       {/* FEATURED PRODUCTS */}
-      <section className="container-page py-16 md:py-20">
+      <section className="container-page py-12 md:py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading eyebrow="Featured" title="Popular this month" />
           <Button asChild variant="outline" className="border-primary/20 text-sm">
@@ -357,7 +348,7 @@ function Home() {
             </Link>
           </Button>
         </div>
-        <div className="mt-8 md:mt-10 grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 md:mt-10 grid gap-3 sm:gap-6 grid-cols-2 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((p) => (
             <ProductCard key={p.slug} product={p} />
           ))}
@@ -365,17 +356,17 @@ function Home() {
       </section>
 
       {/* WHY US */}
-      <section className="gradient-primary py-16 md:py-20 text-primary-foreground">
+      <section className="gradient-primary py-12 md:py-20 text-primary-foreground">
         <div className="container-page">
           <div className="text-center">
             <p className="text-xs sm:text-sm uppercase tracking-wider text-muted-foreground">
               Why choose us
             </p>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mt-2 text-white">
+            <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold mt-2 text-white">
               Six reasons Chennai's contractors keep coming back.
             </h2>
           </div>
-          <div className="mt-8 md:mt-12 grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 md:mt-12 grid gap-3 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {[
               { icon: ShieldCheck, t: "Quality Assured", d: "Every truckload passes silt, grain-size and moisture checks before dispatch." },
               { icon: Clock, t: "Punctual Delivery", d: "SLA-backed logistics — 90%+ orders arrive within promised window." },
@@ -385,8 +376,8 @@ function Home() {
               { icon: CheckCircle2, t: "GST Compliant", d: `GST ${site.gst} — proper invoicing for all orders.` },
             ].map((f) => (
               <div key={f.t} className="rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-6 backdrop-blur">
-                <f.icon className="h-7 w-7 sm:h-8 sm:w-8 text-accent" />
-                <h3 className="mt-3 sm:mt-4 font-display text-base sm:text-lg font-bold">{f.t}</h3>
+                <f.icon className="h-6 w-6 sm:h-8 sm:w-8 text-accent" />
+                <h3 className="mt-2 sm:mt-4 font-display text-sm sm:text-lg font-bold">{f.t}</h3>
                 <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-primary-foreground/75">{f.d}</p>
               </div>
             ))}
@@ -394,7 +385,7 @@ function Home() {
         </div>
       </section>
 
-      {/* PARTNERS & CUSTOMERS - One complete box on mobile */}
+      {/* PARTNERS & CUSTOMERS - FIXED RESPONSIVE */}
       <section className="bg-secondary/30 py-12 sm:py-16 md:py-20">
         <div className="container-page">
           <SectionHeading
@@ -405,7 +396,7 @@ function Home() {
           />
           
           <div className="mt-6 sm:mt-8 md:mt-12 relative overflow-hidden">
-            <div className="overflow-hidden" ref={carouselRef}>
+            <div className="overflow-hidden px-1" ref={carouselRef}>
               <motion.div
                 className="flex gap-2 sm:gap-3 md:gap-4 lg:gap-6"
                 animate={{
@@ -419,32 +410,32 @@ function Home() {
                     className="flex-shrink-0"
                     style={{ width: `${100 / visiblePartnerCount}%` }}
                   >
-                    <div className="group glass-card rounded-xl sm:rounded-2xl p-4 sm:p-5 md:p-6 text-center transition-all duration-300 hover:shadow-xl hover:scale-105 hover:bg-white/90 h-full flex flex-col items-center justify-center min-h-[120px] sm:min-h-[130px] md:min-h-[140px] lg:min-h-[150px] cursor-pointer border-2 border-transparent hover:border-accent/30">
+                    <div className="group glass-card rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-6 text-center transition-all duration-300 hover:shadow-xl hover:scale-105 hover:bg-white/90 h-full flex flex-col items-center justify-center min-h-[100px] sm:min-h-[130px] md:min-h-[140px] lg:min-h-[150px] cursor-pointer border-2 border-transparent hover:border-accent/30">
                       {partner.hasLogo ? (
                         <>
                           <img
                             src={partner.logo}
                             alt={partner.name}
-                            className="max-h-12 sm:max-h-14 md:max-h-16 w-auto object-contain transition-all duration-300 group-hover:scale-110"
+                            className="max-h-10 sm:max-h-12 md:max-h-16 w-auto object-contain transition-all duration-300 group-hover:scale-110"
                             loading="lazy"
                             onError={(e) => {
                               (e.target as HTMLImageElement).style.display = 'none';
                               const parent = (e.target as HTMLImageElement).parentElement;
                               if (parent) {
                                 const fallback = document.createElement('div');
-                                fallback.className = 'text-xs sm:text-sm md:text-base font-bold text-primary group-hover:text-accent transition-colors duration-300';
+                                fallback.className = 'text-[10px] sm:text-xs md:text-sm lg:text-base font-bold text-primary group-hover:text-accent transition-colors duration-300 text-center px-1';
                                 fallback.textContent = partner.name;
                                 parent.appendChild(fallback);
                               }
                             }}
                           />
-                          <p className="mt-2 sm:mt-3 text-[10px] sm:text-xs md:text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors duration-300 line-clamp-1 px-1">
+                          <p className="mt-1 sm:mt-2 md:mt-3 text-[8px] sm:text-xs md:text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors duration-300 line-clamp-2 px-1 text-center">
                             {partner.name}
                           </p>
                         </>
                       ) : (
                         <div className="flex items-center justify-center w-full h-full">
-                          <p className="text-xs sm:text-sm md:text-base lg:text-lg font-bold text-primary group-hover:text-accent transition-colors duration-300 px-2 line-clamp-2">
+                          <p className="text-[10px] sm:text-xs md:text-sm lg:text-base font-bold text-primary group-hover:text-accent transition-colors duration-300 px-1 line-clamp-3 text-center">
                             {partner.name}
                           </p>
                         </div>
@@ -454,21 +445,43 @@ function Home() {
                 ))}
               </motion.div>
             </div>
+            
+            {/* Navigation dots for mobile */}
+            <div className="flex justify-center gap-2 mt-4 sm:mt-6 md:hidden">
+              {Array.from({ length: Math.min(partners.length, 10) }).map((_, idx) => {
+                const dotIndex = idx;
+                const isActive = dotIndex === Math.floor(currentPartnerIndex / visiblePartnerCount);
+                return (
+                  <button
+                    key={idx}
+                    onClick={() => {
+                      const newIndex = dotIndex * visiblePartnerCount;
+                      const maxIndex = Math.max(0, partners.length - visiblePartnerCount);
+                      setCurrentPartnerIndex(Math.min(newIndex, maxIndex));
+                    }}
+                    className={`h-2 w-2 rounded-full transition-all duration-300 ${
+                      isActive ? 'bg-accent w-6' : 'bg-gray-300'
+                    }`}
+                    aria-label={`Go to slide ${dotIndex + 1}`}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
 
       {/* TESTIMONIALS */}
-      <section className="bg-secondary/50 py-16 md:py-20">
+      <section className="bg-secondary/50 py-12 md:py-20">
         <div className="container-page">
           <SectionHeading
             eyebrow="Testimonials"
             title={`Rated ${averageRating.toFixed(1)}/5 by our customers`}
             center
           />
-          <div className="mt-8 md:mt-12 grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-3">
+          <div className="mt-6 md:mt-12 grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-3">
             {reviews.slice(0, 3).map((r) => (
-              <div key={r.name} className="glass-card rounded-2xl p-5 sm:p-6">
+              <div key={r.name} className="glass-card rounded-2xl p-4 sm:p-6">
                 <div className="flex gap-1">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
@@ -481,8 +494,8 @@ function Home() {
                     />
                   ))}
                 </div>
-                <p className="mt-3 sm:mt-4 text-sm text-foreground/85 leading-relaxed">"{r.text}"</p>
-                <div className="mt-4 sm:mt-6 border-t border-border pt-4">
+                <p className="mt-2 sm:mt-4 text-sm text-foreground/85 leading-relaxed">"{r.text}"</p>
+                <div className="mt-3 sm:mt-6 border-t border-border pt-3 sm:pt-4">
                   <div className="font-display font-bold text-primary text-sm sm:text-base">
                     {r.name}
                   </div>
@@ -497,12 +510,12 @@ function Home() {
       </section>
 
       {/* CTA */}
-      <section className="container-page py-16 md:py-20">
-        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl gradient-primary p-8 sm:p-10 md:p-16 text-primary-foreground">
+      <section className="container-page py-12 md:py-20">
+        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl gradient-primary p-6 sm:p-8 md:p-16 text-primary-foreground">
           <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-accent/30 blur-3xl" />
           <div className="relative grid gap-6 md:gap-8 md:grid-cols-2 md:items-center">
             <div>
-              <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold">
+              <h2 className="font-display text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold">
                 Ready to place your order?
               </h2>
               <p className="mt-2 sm:mt-3 text-sm sm:text-base text-primary-foreground/80">

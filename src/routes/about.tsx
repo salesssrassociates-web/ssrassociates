@@ -3,7 +3,7 @@ import { Award, HeartHandshake, Target, Users } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { SectionHeading } from "@/components/SectionHeading";
 import { site } from "@/data/site";
-import hero from "@/assets/about.jpg";
+import hero from "@/assets/ssr-brand.jpg";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -53,22 +53,22 @@ function About() {
             </div>
             
             <div>
-              <SectionHeading eyebrow="Our story" title="From one tipper to Chennai's trusted materials partner." />
+              <SectionHeading eyebrow="About Us" title="Wholesaler, Retailer & Trader of Quality Construction Materials" />
               <div className="mt-6 space-y-4 text-muted-foreground">
                 <p>
-                  SSR Associates was founded in {site.established} with a simple idea: builders
-                  deserve a supplier who shows up on time, delivers exactly what was ordered, and
-                  charges a fair price.
+                  Established in the year 2018, <strong>SSR Associates</strong> are Wholesaler, Retailer and Trader of 
+                  Construction Sand, Construction Stone, Stone Dust, and Silica Sand. We direct all our activities 
+                  to cater to the expectations of customers by providing them excellent quality products as per 
+                  their gratification.
                 </p>
                 <p>
-                  Today we serve residential, commercial and infrastructure projects across Chennai,
-                  Thiruvallur, Kanchipuram and Chengalpattu — with a growing fleet, in-house quality
-                  checks, and long-standing relationships with the region's best quarries.
+                  Moreover, we follow moral business policies and crystal pure transparency in all our transactions 
+                  to keep healthy relations with our customers.
                 </p>
                 <p>
-                  Whether you need 5 tonnes of plastering sand or 5,000 tonnes of aggregate for a
-                  highway job, our team treats every order the same way — quickly, cleanly and with
-                  complete transparency.
+                  For our accomplishment story, we are grateful to our <strong>Miss. Sudarvizhi</strong>, whose 
+                  continual backing and direction have been useful to us for attaining exponential development in 
+                  the current market.
                 </p>
               </div>
             </div>
