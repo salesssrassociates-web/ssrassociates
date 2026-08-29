@@ -24,9 +24,9 @@ function About() {
       <section className="relative overflow-hidden gradient-primary py-24 text-primary-foreground">
         <div className="container-page">
           <div className="text-xs font-semibold uppercase tracking-widest text-accent">About us</div>
-          <h1 className="mt-3 font-display text-4xl font-bold sm:text-5xl md:text-6xl">
+          {/* <h1 className="mt-3 font-display text-4xl font-bold sm:text-5xl md:text-6xl">
             Built on trust. <br />Delivered by tipper.
-          </h1>
+          </h1> */}
           <p className="mt-5 max-w-2xl text-primary-foreground/80">
             Since {site.established}, {site.name} has been a dependable partner to Chennai's
             builders, contractors and homeowners — supplying quality construction materials with
@@ -66,7 +66,7 @@ function About() {
                   to keep healthy relations with our customers.
                 </p>
                 <p>
-                  For our accomplishment story, we are grateful to our <strong>Miss. Sudarvizhi</strong>, whose 
+                  For our accomplishment story, we are grateful to our <strong>Mrs. Sudarvizhi</strong>, whose 
                   continual backing and direction have been useful to us for attaining exponential development in 
                   the current market.
                 </p>
